@@ -53,7 +53,8 @@ var Stack={
     if(touched)commit(!changed.length||sheetOpen());
     if(changed.length)toast('From Jellyfin: '+changed.slice(0,3).join(', ')+(changed.length>3?' and '+(changed.length-3)+' more':''),4000);
   },
-  jellyfinLink:function(id){return location.protocol+'//'+location.hostname+':8096/web/#/details?id='+encodeURIComponent(id);},
+  // Always http: Jellyfin has no HTTPS on 8096, even when this page is opened through Caddy.
+  jellyfinLink:function(id){return 'http://'+location.hostname+':8096/web/#/details?id='+encodeURIComponent(id);},
   arrText:function(a){
     if(a.app==='sonarr'){
       var t='Sonarr: '+a.have+' of '+a.aired+' aired episodes on disk'+(a.monitored?'':' · not monitored');
