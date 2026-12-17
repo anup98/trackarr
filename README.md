@@ -11,17 +11,26 @@ There is no login. Run it on a trusted LAN only.
 
 ## Run
 
-Needs Node 24.
+Works on Linux, macOS and Windows with Node 24, or in a container. Copy `.env.example` to `.env` and fill in the keys first. Jellyfin, Sonarr and Radarr can be on another computer; set their URLs.
+
+With Node, there is nothing to install:
 
 ```
-JELLYFIN_KEY=... JELLYFIN_USER=... SONARR_API_KEY=... RADARR_API_KEY=... node server.mjs
+npm start
 ```
 
-Optional variables: `HOST`, `PORT` (8075), `TRACKARR_DB`, `JELLYFIN_URL`, `SONARR_URL`, `RADARR_URL`.
+In a container:
 
-The page needs a `config/main` document in the database. `scripts/import.mjs` loads one from an artifact export; there is no starter config yet.
+```
+docker build -t trackarr .
+docker run -d --init --name trackarr --restart unless-stopped -p 8075:8075 --env-file .env -e HOST=0.0.0.0 -e TRACKARR_DB=/data/trackarr.db -v trackarr:/data trackarr
+```
 
-On NixOS, use the flake's `nixosModules.default` (`services.trackarr`), which adds a nightly backup.
+Inside a container, `127.0.0.1` is the container itself, so set the three URLs to the host's address and `JELLYFIN_PUBLIC_URL` to the one browsers use.
+
+Then open http://localhost:8075. A new database starts with default settings and no titles. Everything is in that one SQLite file: to move to another computer, stop the server and copy it. To bring in an artifact export, run `scripts/import.mjs` before the first start.
+
+Host-specific setup (a service, HTTPS, backups) stays out of this repo.
 
 ## Not available here
 

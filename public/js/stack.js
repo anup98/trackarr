@@ -4,7 +4,7 @@
 // you set by hand stays. "Update progress from Jellyfin" off (s.jfSync=false) stops it for that title.
 var Stack={
   REFRESH_MS:5*60*1000,
-  items:null,
+  items:null, jellyfinUrl:'',
   byImdb:{}, byTitle:{},
   norm:function(t){return String(t||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'');},
   match:function(s){
@@ -16,7 +16,7 @@ var Stack={
   load:function(){
     return fetch('/api/stack',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('stack '+r.status);return r.json();})
       .then(function(j){
-        Stack.items=j.items; Stack.byImdb={}; Stack.byTitle={};
+        Stack.jellyfinUrl=j.jellyfinUrl; Stack.items=j.items; Stack.byImdb={}; Stack.byTitle={};
         j.items.forEach(function(it){if(it.imdb)Stack.byImdb[it.imdb]=it;Stack.byTitle[Stack.norm(it.title)]=it;});
         Stack.syncAll();
       })
@@ -53,8 +53,12 @@ var Stack={
     if(touched)commit(!changed.length||sheetOpen());
     if(changed.length)toast('From Jellyfin: '+changed.slice(0,3).join(', ')+(changed.length>3?' and '+(changed.length-3)+' more':''),4000);
   },
-  // Always http: Jellyfin has no HTTPS on 8096, even when this page is opened through Caddy.
-  jellyfinLink:function(id){return 'http://'+location.hostname+':8096/web/#/details?id='+encodeURIComponent(id);},
+  // "localhost" is the server's own name for itself; from another device that machine is the one this page came from.
+  jellyfinLink:function(id){
+    var u=new URL(Stack.jellyfinUrl);
+    if(u.hostname==='localhost'||u.hostname==='127.0.0.1')u.hostname=location.hostname;
+    return u.href.replace(/\/$/,'')+'/web/#/details?id='+encodeURIComponent(id);
+  },
   arrText:function(a){
     if(a.app==='sonarr'){
       var t='Sonarr: '+a.have+' of '+a.aired+' aired episodes on disk'+(a.monitored?'':' · not monitored');

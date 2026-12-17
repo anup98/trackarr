@@ -1,2 +1,5 @@
 *.db
+*.db-*
+.env
 result
+/.claude/worktrees

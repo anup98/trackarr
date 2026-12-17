@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
 import { openDb } from './lib/db.mjs';
-import { loadStack, readKeys } from './lib/stack.mjs';
+import { loadStack } from './lib/stack.mjs';
 import { details, updates } from './lib/lookup.mjs';
 
 const PUBLIC = join(import.meta.dirname, 'public');
@@ -12,13 +12,26 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const STACK_TTL_MS = 60_000;
 
 const db = openDb(process.env.TRACKARR_DB || 'trackarr.db');
+if (!db.all().config) {
+  const starter = JSON.parse(await readFile(join(import.meta.dirname, 'lib/starter-config.json'), 'utf8'));
+  db.put('config', 'main', { ...starter, updated: new Date().toISOString().slice(0, 10) });
+}
+
+function required(name) {
+  if (!process.env[name]) { console.error(`Set ${name} (see .env.example).`); process.exit(1); }
+  return process.env[name];
+}
 const stackCfg = {
   jellyfinUrl: process.env.JELLYFIN_URL || 'http://127.0.0.1:8096',
   jellyfinUser: process.env.JELLYFIN_USER || '',
   sonarrUrl: process.env.SONARR_URL || 'http://127.0.0.1:8989',
   radarrUrl: process.env.RADARR_URL || 'http://127.0.0.1:7878',
-  ...readKeys(process.env),
+  jellyfinKey: required('JELLYFIN_KEY'),
+  sonarrKey: required('SONARR_API_KEY'),
+  radarrKey: required('RADARR_API_KEY'),
 };
+// Where a browser reaches Jellyfin, which can differ from where this server does (a container name, say).
+const jellyfinPublicUrl = process.env.JELLYFIN_PUBLIC_URL || stackCfg.jellyfinUrl;
 let stackCache = null;
 
 function send(res, status, body, type = 'application/json') {
@@ -34,7 +47,7 @@ async function readBody(req) {
 
 async function getStack() {
   if (stackCache && Date.now() - stackCache.at < STACK_TTL_MS) return stackCache.data;
-  const data = await loadStack(stackCfg);
+  const data = { ...await loadStack(stackCfg), jellyfinUrl: jellyfinPublicUrl };
   stackCache = { at: Date.now(), data };
   return data;
 }

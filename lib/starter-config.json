@@ -1,0 +1,653 @@
+{
+ "domains": {
+  "anime": {
+   "accent": "anime",
+   "addLabel": "Add a show",
+   "allServices": [
+    "Crunchyroll",
+    "Hulu",
+    "Netflix",
+    "Prime Video",
+    "Max",
+    "Disney+",
+    "Paramount+",
+    "HIDIVE",
+    "Peacock",
+    "Apple TV+"
+   ],
+   "demoLabel": "Type / source",
+   "discIntro": "Titles to pick from. A new install starts with none.",
+   "discSeasonNote": "Winter starts in January, Spring in April, Summer in July, Fall in October.",
+   "dubFeature": true,
+   "epsLabel": "Episodes",
+   "epsPlaceholder": "e.g. 24 eps",
+   "label": "Anime",
+   "links": [
+    "mal",
+    "imdb"
+   ],
+   "lists": [
+    [
+     "all",
+     "All"
+    ]
+   ],
+   "moodRules": {
+    "Chill & cozy": {
+     "genres": [
+      "Slice of Life",
+      "Iyashikei",
+      "Romance"
+     ]
+    },
+    "Emotional": {
+     "genres": [
+      "Drama",
+      "Romance"
+     ]
+    },
+    "Funny": {
+     "genres": [
+      "Comedy"
+     ]
+    },
+    "Hype action": {
+     "genres": [
+      "Action",
+      "Superhero",
+      "Mecha"
+     ]
+    },
+    "Mind games": {
+     "genres": [
+      "Psychological",
+      "Thriller",
+      "Mystery"
+     ]
+    },
+    "Something short": {
+     "maxEps": 13
+    }
+   },
+   "moods": [
+    "Hype action",
+    "Chill & cozy",
+    "Mind games",
+    "Funny",
+    "Emotional",
+    "Something short"
+   ],
+   "runtime": {
+    "episodeMin": 24,
+    "filmMin": 110
+   },
+   "scoreName": "fan score",
+   "scoreSource": "Fan score: AniList rating when the title was added.",
+   "scoreTag": "★",
+   "scoreWord": "fan score",
+   "seasonNote": "Dates are Japanese broadcast seasons: Winter starts in January, Spring in April, Summer in July, Fall in October.",
+   "sections": [
+    {
+     "empty": "Nothing in progress. Start something from Plan.",
+     "head": "📺 Watching",
+     "id": "watching",
+     "label": "Watching",
+     "role": "active",
+     "short": "Watching"
+    },
+    {
+     "empty": "Your plan list is empty.",
+     "head": "📋 Plan to Watch",
+     "id": "plan",
+     "label": "Plan to watch",
+     "role": "queue",
+     "short": "Plan"
+    },
+    {
+     "empty": "Nothing waiting on a new season.",
+     "head": "⏳ Waiting for Next Release",
+     "id": "waiting",
+     "label": "Waiting",
+     "role": "upcoming",
+     "short": "Waiting"
+    },
+    {
+     "empty": "Nothing completed yet.",
+     "head": "✅ Complete",
+     "id": "complete",
+     "label": "Complete",
+     "role": "done",
+     "short": "Done"
+    }
+   ],
+   "serviceFeature": true,
+   "services": [],
+   "soundtrackFeature": true,
+   "studioLists": true,
+   "whereNote": "Highlighted services are ones you have. Streaming rights change often, so this is a snapshot.",
+   "wherePlaceholder": "e.g. Crunchyroll, Hulu",
+   "woHint": "Listed in the order to watch, including films. Optional items are dimmed; tick films and specials as you see them. Tick a season to mark all of it watched. "
+  },
+  "movie": {
+   "accent": "tv",
+   "addLabel": "Add a movie",
+   "allServices": [
+    "Netflix",
+    "HBO Max",
+    "Hulu",
+    "Prime Video",
+    "Disney+",
+    "Apple TV",
+    "Peacock",
+    "Paramount+"
+   ],
+   "demoLabel": "Type",
+   "discIntro": "Titles to pick from. A new install starts with none.",
+   "discSeasonNote": "",
+   "dubFeature": false,
+   "epsLabel": "Runtime",
+   "epsPlaceholder": "e.g. Film, 2h 10m",
+   "label": "Movies",
+   "links": [
+    "imdb",
+    "rt",
+    "jw"
+   ],
+   "lists": [
+    [
+     "all",
+     "All"
+    ]
+   ],
+   "moodRules": {
+    "Big & epic": {
+     "genres": [
+      "Sci-Fi",
+      "Fantasy",
+      "Adventure",
+      "War"
+     ]
+    },
+    "Clever mystery": {
+     "genres": [
+      "Mystery",
+      "Crime",
+      "Procedural",
+      "Spy"
+     ]
+    },
+    "Edge of my seat": {
+     "genres": [
+      "Thriller",
+      "Horror",
+      "Spy",
+      "Action",
+      "Heist"
+     ]
+    },
+    "Light & witty": {
+     "genres": [
+      "Comedy",
+      "Satire"
+     ]
+    },
+    "Prestige drama": {
+     "genres": [
+      "Drama",
+      "Historical",
+      "Biography"
+     ]
+    }
+   },
+   "moods": [
+    "Clever mystery",
+    "Light & witty",
+    "Edge of my seat",
+    "Prestige drama",
+    "Big & epic",
+    "Something short"
+   ],
+   "runtime": {
+    "episodeMin": 45,
+    "filmMin": 110
+   },
+   "scoreName": "IMDb",
+   "scoreSource": "★ = IMDb user rating when the title was added.",
+   "scoreTag": "IMDb",
+   "scoreWord": "IMDb score",
+   "seasonNote": "",
+   "sections": [
+    {
+     "empty": "No movies planned. Add one or open Discover.",
+     "head": "📋 Plan to Watch",
+     "id": "plan",
+     "label": "Plan to watch",
+     "role": "queue",
+     "short": "Plan"
+    },
+    {
+     "empty": "No upcoming movies you're waiting on.",
+     "head": "⏳ Waiting for Release",
+     "id": "waiting",
+     "label": "Waiting for release",
+     "role": "upcoming",
+     "short": "Waiting"
+    },
+    {
+     "empty": "No movies logged yet.",
+     "head": "✅ Watched",
+     "id": "complete",
+     "label": "Watched",
+     "role": "done",
+     "short": "Seen"
+    }
+   ],
+   "serviceFeature": false,
+   "services": [],
+   "studioLists": false,
+   "whereNote": "Streaming rights change often, so this is a snapshot.",
+   "wherePlaceholder": "e.g. HBO Max, Apple TV",
+   "woHint": "Listed in watch order, including films and specials. Tick films and specials as you see them."
+  },
+  "tv": {
+   "accent": "tv",
+   "addLabel": "Add a show",
+   "allServices": [
+    "Netflix",
+    "HBO Max",
+    "Hulu",
+    "Prime Video",
+    "Disney+",
+    "Apple TV",
+    "Peacock",
+    "Paramount+"
+   ],
+   "demoLabel": "Type",
+   "discIntro": "Titles to pick from. A new install starts with none.",
+   "discSeasonNote": "",
+   "dubFeature": false,
+   "epsLabel": "Episodes",
+   "epsPlaceholder": "e.g. 24 eps (2 seasons)",
+   "label": "TV",
+   "links": [
+    "imdb",
+    "rt",
+    "jw"
+   ],
+   "lists": [
+    [
+     "all",
+     "All"
+    ]
+   ],
+   "moodRules": {
+    "Big & epic": {
+     "genres": [
+      "Sci-Fi",
+      "Fantasy",
+      "Adventure",
+      "War"
+     ]
+    },
+    "Clever mystery": {
+     "genres": [
+      "Mystery",
+      "Crime",
+      "Procedural",
+      "Spy"
+     ]
+    },
+    "Edge of my seat": {
+     "genres": [
+      "Thriller",
+      "Horror",
+      "Spy",
+      "Action",
+      "Heist"
+     ]
+    },
+    "Light & witty": {
+     "genres": [
+      "Comedy",
+      "Satire"
+     ]
+    },
+    "Prestige drama": {
+     "genres": [
+      "Drama",
+      "Historical",
+      "Biography"
+     ]
+    },
+    "Something short": {
+     "maxEps": 10
+    }
+   },
+   "moods": [
+    "Clever mystery",
+    "Light & witty",
+    "Edge of my seat",
+    "Prestige drama",
+    "Big & epic",
+    "Something short"
+   ],
+   "runtime": {
+    "episodeMin": 45,
+    "filmMin": 110,
+    "notShortIfGenres": [
+     "Drama"
+    ],
+    "shortEpisodeMin": 30,
+    "shortGenres": [
+     "Sitcom",
+     "Comedy"
+    ]
+   },
+   "scoreName": "IMDb",
+   "scoreSource": "★ = IMDb user rating when the title was added.",
+   "scoreTag": "IMDb",
+   "scoreWord": "IMDb score",
+   "seasonNote": "",
+   "sections": [
+    {
+     "empty": "Nothing in progress. Start something from Plan.",
+     "head": "📺 Watching",
+     "id": "watching",
+     "label": "Watching",
+     "role": "active",
+     "short": "Watching"
+    },
+    {
+     "empty": "Your plan list is empty. Add a show or open Discover.",
+     "head": "📋 Plan to Watch",
+     "id": "plan",
+     "label": "Plan to watch",
+     "role": "queue",
+     "short": "Plan"
+    },
+    {
+     "empty": "Nothing waiting on a new season.",
+     "head": "⏳ Waiting for Next Season",
+     "id": "waiting",
+     "label": "Waiting",
+     "role": "upcoming",
+     "short": "Waiting"
+    },
+    {
+     "empty": "Nothing completed yet.",
+     "head": "✅ Complete",
+     "id": "complete",
+     "label": "Complete",
+     "role": "done",
+     "short": "Done"
+    }
+   ],
+   "serviceFeature": false,
+   "services": [],
+   "studioLists": false,
+   "whereNote": "Streaming rights change often, so this is a snapshot.",
+   "wherePlaceholder": "e.g. HBO Max, Apple TV",
+   "woHint": "Listed in watch order, including films and specials. Tick films and specials as you see them. Tick a season to mark all of it watched."
+  }
+ },
+ "order": [
+  "anime",
+  "tv",
+  "movie"
+ ],
+ "ratings": {
+  "bands": [
+   {
+    "bg": "#FFD84D",
+    "ink": "#3A2A00",
+    "key": 5,
+    "label": "9 to 10",
+    "min": 9
+   },
+   {
+    "bg": "#FF9F5A",
+    "ink": "#3A1800",
+    "key": 4,
+    "label": "8 to 8.9",
+    "min": 8
+   },
+   {
+    "bg": "#7DD3A8",
+    "ink": "#0E3322",
+    "key": 3,
+    "label": "7 to 7.9",
+    "min": 7
+   },
+   {
+    "bg": "#8FB8FF",
+    "ink": "#0E2250",
+    "key": 2,
+    "label": "6 to 6.9",
+    "min": 6
+   },
+   {
+    "bg": "#C3CFCC",
+    "ink": "#24302D",
+    "key": 1,
+    "label": "Under 6",
+    "min": 0
+   }
+  ],
+  "legacyTiers": [
+   {
+    "letter": "S",
+    "rating": 5,
+    "value": 9.5
+   },
+   {
+    "letter": "A",
+    "rating": 4,
+    "value": 8.5
+   },
+   {
+    "letter": "B",
+    "rating": 3,
+    "value": 7.5
+   },
+   {
+    "letter": "C",
+    "rating": 2,
+    "value": 6.5
+   },
+   {
+    "letter": "D",
+    "rating": 1,
+    "value": 5.5
+   }
+  ],
+  "max": 10,
+  "step": 0.5
+ },
+ "releases": [
+  {
+   "id": "start",
+   "version": "3.2.0",
+   "date": "2026-12-17",
+   "title": "Welcome to Trackarr",
+   "items": [
+    "Tap Add a show and use Fill in details to look a title up.",
+    "Titles in Jellyfin follow your progress there, and show what Sonarr and Radarr have."
+   ]
+  }
+ ],
+ "ui": {
+  "copyList": {
+   "progress": "watched {done} of {total}",
+   "progressNoTotal": "watched {done}"
+  },
+  "discMood": {
+   "anyLabel": "Any mood",
+   "hint": " Every suggestion must fit this mood: {mood}.",
+   "mineLabel": "On my services",
+   "noRule": "\"{mood}\" doesn't filter this list. Tap New picks for suggestions that fit it.",
+   "title": "What are you in the mood for?"
+  },
+  "longList": {
+   "collapseAt": 12,
+   "tab": "complete"
+  },
+  "recent": {
+   "count": 5,
+   "daysAgo": "{n} days ago",
+   "label": "Continue watching",
+   "staleDays": 21,
+   "staleLabel": "Stale",
+   "today": "today",
+   "yesterday": "yesterday"
+  },
+  "rewatch": {
+   "addLabel": "+ Rewatched it",
+   "lastFinished": "Last finished {date}",
+   "lessLabel": "Remove one rewatch",
+   "logged": "Rewatch logged for {title}",
+   "many": "Rewatched {n} times",
+   "none": "Not rewatched",
+   "once": "Rewatched once",
+   "removed": "Rewatch removed",
+   "statsCard": "Most rewatched",
+   "statsCardSub": "Titles you went back to. Tap one to open it.",
+   "statsKpi": "Rewatches",
+   "statsKpiSub": "across {n} titles",
+   "statsNote": "Rewatches count again each time.",
+   "title": "Rewatches"
+  },
+  "schedule": {
+   "airLabelText": "Airs weekly on",
+   "badDate": "Use a date like 2027-01-15, 2027-01 or 2027. The last-episode date needs a full date.",
+   "dayNames": [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday"
+   ],
+   "days": [
+    "Sun",
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat"
+   ],
+   "endPlaceholder": "Last episode date, e.g. 2026-12-04",
+   "inDays": "in {n} days",
+   "label": "Coming up",
+   "newToday": "New today",
+   "nextLabelText": "Next release date",
+   "nextPlaceholder": "2027-01-15, 2027-01 or 2027",
+   "notWeekly": "Not airing weekly",
+   "out": "Out now",
+   "saved": "Saved",
+   "sheetTitle": "Release radar",
+   "today": "Today",
+   "tomorrow": "Tomorrow",
+   "weekly": "Every {day}",
+   "windowDays": 90
+  },
+  "seasonLabel": {
+   "back": "Back to {progress}",
+   "dropAsk": "Taking {season} back also takes {dropped} back to unwatched.\n\nYour counter drops from ep {from} to ep {to}.",
+   "episode": "{season} E{ep}",
+   "next": "next {episode}",
+   "notStarted": "Not started",
+   "pattern": "^(?:Season|Series)\\s+(\\d+)$",
+   "short": "S{n}",
+   "skipAsk": "Marking {season} watched also marks {skipped} watched.\n\nYour counter jumps from ep {from} to ep {to}.",
+   "through": "Watched through {progress}",
+   "yes": "Yes, update"
+  },
+  "sectionColors": {
+   "complete": "var(--ok)",
+   "partial": "var(--idle)",
+   "plan": "var(--muted)",
+   "waiting": "var(--warn)",
+   "watching": "var(--accent)"
+  },
+  "sectionStatus": {
+   "complete": "complete",
+   "partial": "partial"
+  },
+  "soundtrack": {
+   "bad": "That isn't a Spotify playlist or album link. Use Share > Copy link in Spotify.",
+   "cleared": "Playlist removed",
+   "empty": "No playlist linked yet.",
+   "inputLabel": "Spotify playlist or album link",
+   "openLabel": "Open on Spotify",
+   "pattern": "^https://open\\.spotify\\.com/(playlist|album)/[A-Za-z0-9]+$",
+   "placeholder": "https://open.spotify.com/playlist/...",
+   "saved": "Playlist linked",
+   "title": "Soundtrack"
+  },
+  "statusBadgeTabs": {
+   "complete": "all",
+   "plan": "absorbed",
+   "waiting": "all"
+  },
+  "statusFilter": {
+   "options": [
+    {
+     "id": "complete",
+     "label": "Complete",
+     "section": "complete"
+    },
+    {
+     "id": "confirmed",
+     "label": "Confirmed",
+     "statusTypes": [
+      "confirmed",
+      "airing"
+     ]
+    },
+    {
+     "fallback": true,
+     "id": "tba",
+     "label": "TBA"
+    },
+    {
+     "id": "rumored",
+     "label": "Rumored",
+     "statusTypes": [
+      "rumored"
+     ]
+    }
+   ],
+   "tab": "complete"
+  },
+  "statusLegend": {
+   "section": "waiting",
+   "text": "Confirmed means officially announced. Rumored means not announced yet."
+  },
+  "statuses": {
+   "airing": "Airing",
+   "complete": "Complete",
+   "confirmed": "Confirmed",
+   "ended": "Ended",
+   "partial": "Partial",
+   "rumored": "Rumored",
+   "tba": "TBA"
+  },
+  "tabMerges": [
+   {
+    "from": [
+     "waiting"
+    ],
+    "into": "complete",
+    "label": "Done and waiting",
+    "mode": "rating"
+   }
+  ],
+  "undo": {
+   "doneMsg": "Undone",
+   "label": "Undo",
+   "ms": 5000
+  }
+ }
+}
