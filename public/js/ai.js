@@ -1,12 +1,13 @@
 function getCap(name){if(!window.claude||!window.claude.use)return Promise.resolve(null);return window.claude.use(name).catch(function(){return null;});}
 function sampleMsg(e){var c=e&&e.code;
+  if(e&&e.msg)return e.msg;
   if(c==='unavailable')return 'Asking Claude isn\'t available in this view.';
   if(c==='not_granted')return 'Claude access was declined for this page. Reopen the page to allow it.';
   if(c==='rate_limited')return 'Too many requests. Try again in a minute.';
   if(c==='cancelled')return 'Stopped.';
   if(c==='invalid_json')return 'Claude\'s answer couldn\'t be read. Try again.';
   return 'Something went wrong asking Claude. Try again.';}
-function thinking(){var o=document.getElementById('out');if(o)o.innerHTML='<div class="card"><p>Thinking… this can take up to a minute.</p><div class="row2"><button class="btn" data-stop="1">Stop</button></div></div>';}
+function thinking(){var o=document.getElementById('out');if(o)o.innerHTML='<div class="card"><p>Working on it… this can take up to a minute.</p><div class="row2"><button class="btn" data-stop="1">Stop</button></div></div>';}
 function outMsg(msg){var o=document.getElementById('out');if(o)o.innerHTML='<div class="card"><p>'+esc(msg)+'</p></div>';else toast(msg,3500);}
 function askJson(prompt,tier){
   return getCap('sample').then(function(sample){
@@ -50,10 +51,24 @@ function discRefresh(){
       } else toast('Those were all already on your list. Try again for more.');
     }).catch(function(e){toast(sampleMsg(e),3500);}).then(function(){setBusy(false);});
 }
-function DETAILS_RULES_FN(){return tpl(D().detailsRules,{services:servicesText()});}
-function fillDetails(title){return askJson(tpl(D().fillIntro,{title:title})+DETAILS_RULES_FN(),'default');}
+// Facts come from this server (TVmaze, AniList, and Sonarr/Radarr search), not from Claude.
+function lookup(path,body){
+  ctl=new AbortController();
+  return fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ctl.signal})
+    .catch(function(e){throw e.name==='AbortError'?{code:'cancelled'}:{msg:'Couldn\'t reach the server.'};})
+    .then(function(r){return r.json().then(function(j){if(!r.ok)throw {msg:'Lookup failed: '+(j.error||r.status)+'. Try again in a minute.'};return j;});});
+}
+// s: an existing title, or {domain,title} for one being added. Its links, when set, make the match exact.
+function fillDetails(s){
+  return lookup('/api/lookup',{domain:s.domain,title:s.title,imdb:s.imdb,mal:s.mal}).then(function(r){
+    if(!r)throw {msg:'Nothing found for "'+s.title+'". Check the spelling.'};
+    var known=DOM(s.domain).allServices||[];
+    r.where=(r.where||[]).filter(function(w){return known.indexOf(w)>-1;});
+    return r;
+  });
+}
 function cleanDetails(r){
-  return {title:String(r.title||'').trim(),kind:['TV','Movie','Films'].indexOf(r.kind)>-1?r.kind:'TV',eps:String(r.eps||'').trim(),
+  return {imdb:r.imdb,mal:r.mal,nextDate:r.nextDate,airsAt:r.airsAt,title:String(r.title||'').trim(),kind:['TV','Movie','Films'].indexOf(r.kind)>-1?r.kind:'TV',eps:String(r.eps||'').trim(),
     epTotal:(typeof r.epTotal==='number'&&r.epTotal>0)?Math.round(r.epTotal):0,
     where:Array.isArray(r.where)?r.where.map(String).filter(Boolean):[],dub:String(r.dub||'Not set'),
     status:String(r.status||''),statusType:Tabs.status(r.statusType)?r.statusType:'tba',premise:String(r.premise||''),
@@ -82,23 +97,26 @@ function runPicker(){
   }).catch(function(e){outMsg(sampleMsg(e));}).then(function(){setBusy(false);});
 }
 function runUpdates(){
-  var w=Sec.items('upcoming').concat(Sec.items('done')).map(function(s){return {id:s.id,title:s.title,list:Sec.is(s,'done')?'Complete':'Waiting',kind:s.kind,currentNote:s.status,currentType:s.statusType};});
+  var w=Sec.items('upcoming').concat(Sec.items('done'));
   if(!w.length){outMsg('Nothing in Waiting or Complete.');return;}
-  var prompt=D().updatesIntro+C.updatesComplete+
-    'Shows (JSON): '+JSON.stringify(w)+'\n'+
-    'Reply with only a JSON array, one object per show: {"id": same id, "changed": true or false, "status": one short line with the latest status, "statusType": one of "confirmed","rumored","tba","ended","airing"}.';
   setBusy(true); thinking();
-  askJson(prompt,'default').then(function(arr){
-    if(!Array.isArray(arr)){outMsg('Claude\'s answer couldn\'t be read. Try again.');return;}
-    updates=arr.filter(function(u){return u&&find(u.id)&&u.changed&&u.status;});
-    if(!updates.length){outMsg('No newer news than what\'s on your list. For a live web check, ask in chat.');return;}
-    var h='<p class="hint">'+updates.length+' possible update'+(updates.length>1?'s':'')+'. Worth confirming in chat before relying on it.</p>';
+  lookup('/api/updates',{shows:w.map(function(s){return {id:s.id,domain:s.domain,title:s.title,imdb:s.imdb,mal:s.mal,statusType:s.statusType,nextDate:s.nextDate,complete:Sec.is(s,'done')};})}).then(function(r){
+    updates=r.updates.filter(function(u){return find(u.id);});
+    var skipped=r.unchecked.length?'<details class="hint" style="margin-top:12px"><summary>'+r.unchecked.length+' not checked</summary>Finished films, and titles without an IMDb or MyAnimeList match: '+esc(r.unchecked.join(', '))+'</details>':'';
+    if(!updates.length){document.getElementById('out').innerHTML='<div class="card"><p>No news. Your list is up to date.</p>'+skipped+'</div>';return;}
+    var h='<p class="hint">'+updates.length+' update'+(updates.length>1?'s':'')+'. Nothing changes until you tap.</p>';
     updates.forEach(function(u){var s=find(u.id);var type=Tabs.status(u.statusType)?u.statusType:'tba';
       var back=Sec.is(s,'done')&&(type==='confirmed'||type==='airing');
       h+='<div class="card"><strong>'+esc(s.title)+'</strong>'+(back?'<p class="wf must">⚠️ You have this in Complete, but more is coming.</p>':'')+'<p class="hint">Now: '+esc(s.status)+'</p><p><span class="badge b-'+type+'">'+Tabs.status(type)+'</span> '+esc(u.status)+'</p><div class="row2"><button class="btn" data-apply="'+esc(u.id)+'">'+(back?'Move to Waiting':'Update this')+'</button></div></div>';});
     if(updates.length>1)h+='<div class="row2"><button class="btn primary" data-applyall="1">Update all</button></div>';
-    document.getElementById('out').innerHTML=h;
+    document.getElementById('out').innerHTML=h+skipped;
   }).catch(function(e){outMsg(sampleMsg(e));}).then(function(){setBusy(false);});
 }
-function applyUpdate(u){var s=find(u.id);if(!s)return;s.status=String(u.status);s.statusType=Tabs.status(u.statusType)?u.statusType:'tba';
+// Sets what the Release radar reads: a release date when something is coming, a weekday while it airs.
+function applyDates(s,u){
+  if(u.nextDate){s.nextDate=u.nextDate;delete s.airDay;delete s.airEnd;}
+  else if(u.airsAt){s.airDay=new Date(u.airsAt).getDay();delete s.airEnd;delete s.nextDate;}
+  else if(u.statusType==='ended'||u.statusType==='tba'){delete s.nextDate;delete s.airDay;delete s.airEnd;}
+}
+function applyUpdate(u){var s=find(u.id);if(!s)return;s.status=String(u.status);s.statusType=Tabs.status(u.statusType)?u.statusType:'tba';applyDates(s,u);
   if(Sec.is(s,'done')&&(s.statusType==='confirmed'||s.statusType==='airing')){var arr=state.shows;arr.splice(arr.indexOf(s),1);s.section=Sec.id('upcoming',s.domain);arr.push(s);}}

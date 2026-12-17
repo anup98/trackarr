@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
 import { openDb } from './lib/db.mjs';
 import { loadStack, readKeys } from './lib/stack.mjs';
+import { details, updates } from './lib/lookup.mjs';
 
 const PUBLIC = join(import.meta.dirname, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -38,6 +39,11 @@ async function getStack() {
   return data;
 }
 
+async function sendLookup(res, run) {
+  try { return send(res, 200, await run()); }
+  catch (e) { console.error('lookup:', e); return send(res, 502, { error: String(e.message || e) }); }
+}
+
 // Document paths are "<collection>/<id>", the same paths the artifact's db.doc() used.
 const DOC_PATH = /^\/api\/doc\/(shows|discover|config)\/([^/]+)$/;
 
@@ -57,6 +63,16 @@ async function handle(req, res) {
   if (p === '/api/stack' && req.method === 'GET') {
     try { return send(res, 200, await getStack()); }
     catch (e) { console.error('stack:', e); return send(res, 502, { error: String(e.message || e) }); }
+  }
+  if (p === '/api/lookup' && req.method === 'POST') {
+    const q = await readBody(req);
+    if (typeof q.title !== 'string' || !q.title.trim()) return send(res, 400, { error: 'title required' });
+    return sendLookup(res, () => details(stackCfg, q));
+  }
+  if (p === '/api/updates' && req.method === 'POST') {
+    const { shows } = await readBody(req);
+    if (!Array.isArray(shows)) return send(res, 400, { error: 'shows required' });
+    return sendLookup(res, () => updates(stackCfg, shows));
   }
   if (p.startsWith('/api/')) return send(res, 404, { error: 'not found' });
 

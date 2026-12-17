@@ -4,7 +4,8 @@ A watch tracker for anime, TV and films that follows your Jellyfin progress and 
 
 * **Jellyfin:** when you watch further there, your progress here moves forward. It never moves back, so numbers you set by hand stay. Each title has a switch to turn this off.
 * **Sonarr and Radarr:** read-only. Each title shows what's on disk, what's monitored and the next episode.
-* **Your data stays on your server:** titles and settings live in SQLite, not in this repo.
+* **Fill in details and Check for updates:** facts come from Sonarr and Radarr search, TVmaze and AniList. Nothing is added to Sonarr or Radarr, and no update is saved until you approve it.
+* **Your data stays on your server:** titles and settings live in SQLite, not in this repo. Lookups send only titles and their public ids.
 
 There is no login. Run it on a trusted LAN only.
 
@@ -24,7 +25,7 @@ On NixOS, use the flake's `nixosModules.default` (`services.trackarr`), which ad
 
 ## Not available here
 
-The "Ask Claude" features show a "not available" message, because the server has no AI backend.
+"Where to stream", "New picks" and "Pick for tonight" show a "not available" message. They ask Claude, and the server has no AI backend.
 
 ## Test
 

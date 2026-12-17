@@ -83,12 +83,12 @@ document.addEventListener('click',function(e){
     var title=document.getElementById('a-title').value.trim();
     if(!title){document.getElementById('a-title').focus();toast('Type a title first');return;}
     setBusy(true);thinking();
-    fillDetails(title).then(function(r){
+    fillDetails({domain:mode,title:title}).then(function(r){
       pending=cleanDetails(r||{});
       if(pending.title)document.getElementById('a-title').value=pending.title;
       if(pending.eps)document.getElementById('a-eps').value=pending.eps;
       if(pending.where.length)document.getElementById('a-where').value=pending.where.join(', ');
-      document.getElementById('out').innerHTML='<div class="card"><p>'+esc(pending.premise)+'</p><p class="hint"><span class="badge b-'+pending.statusType+'">'+Tabs.status(pending.statusType)+'</span> '+esc(pending.status)+'</p><p class="hint">'+(D().dubFeature?dubLabel(pending.dub)+'. ':'')+(pending.score?'About '+D().scoreName+' '+pending.score:'No '+D().scoreWord+' found')+(pending.epTotal?'. '+pending.epTotal+' episodes':'')+'. Double-check anything that looks off.</p></div>';
+      document.getElementById('out').innerHTML='<div class="card"><strong>'+esc([pending.title].concat(pending.years||[],pending.studios).join(' · '))+'</strong><p>'+esc(pending.premise)+'</p><p class="hint"><span class="badge b-'+pending.statusType+'">'+Tabs.status(pending.statusType)+'</span> '+esc(pending.status)+'</p><p class="hint">'+(D().dubFeature?dubLabel(pending.dub)+'. ':'')+(pending.score?'About '+D().scoreName+' '+pending.score:'No '+D().scoreWord+' found')+(pending.epTotal?'. '+pending.epTotal+' episodes':'')+'. Wrong one? Try '+(mode==='anime'?'the full title':'adding the year')+'.</p></div>';
     }).catch(function(e){outMsg(sampleMsg(e));}).then(function(){setBusy(false);});
     return;
   }
@@ -101,12 +101,15 @@ document.addEventListener('click',function(e){
       where:document.getElementById('a-where').value.split(',').map(function(x){return x.trim();}).filter(Boolean),dub:p.dub||'Not set',
       status:p.status||'Not set',statusType:p.statusType||'tba',premise:p.premise||'',note:'',rating:0,epWatched:0,
       epTotal:isMovieKind(kind)?1:(p.epTotal||0),score:p.score||null,scoreApprox:!!p.score,scoreNote:'',awards:p.awards||[],years:p.years||'',seasons:p.seasons||[],demo:p.demo||'',genres:p.genres||[],finale:p.finale,studios:p.studios||[]};
+    if(p.imdb)show.imdb=p.imdb; if(p.mal)show.mal=p.mal; applyDates(show,p);
     state.shows.push(show); pending=null; setMode(dmn); tab=sec; openId=show.id; commit(); return;
   }
   var s=openId?find(openId):null; if(!s)return;
   if(ds.refill){
     setBusy(true);thinking();
-    fillDetails(s.title).then(function(r){var c=cleanDetails(r||{});
+    fillDetails(s).then(function(r){var c=cleanDetails(r||{}), hadStatus=s.status&&s.status!=='Not set';
+      if(c.imdb&&!s.imdb)s.imdb=c.imdb; if(c.mal&&!s.mal)s.mal=c.mal;
+      if(!hadStatus)applyDates(s,c);
       ['eps','dub','status','statusType'].forEach(function(k){if(c[k]&&(!s[k]||s[k]==='Not set'||s[k]==='Episodes not set'))s[k]=c[k];});
       if(c.premise&&!s.premise)s.premise=c.premise;
       if(c.where.length&&!s.where.length)s.where=c.where;

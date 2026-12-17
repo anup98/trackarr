@@ -3,7 +3,7 @@ function openAdd(){
   var opts=SECTIONS.map(function(x){return '<option value="'+x.id+'"'+(x.id===tab?' selected':'')+'>'+esc(x.label)+'</option>';}).join('');
   showDialog('<h2>'+esc(D().addLabel||'Add a show')+'</h2>'+
     '<label class="f" for="a-title">Title</label><input type="text" id="a-title" placeholder="Title">'+
-    '<div class="row2"><button class="btn" data-fill="1">Fill in details with Claude</button></div><div id="out"></div>'+
+    '<div class="row2"><button class="btn" data-fill="1">Fill in details</button></div><div id="out"></div>'+
     '<label class="f" for="a-sec">List</label><select id="a-sec">'+opts+'</select>'+
     '<label class="f" for="a-eps">'+esc(D().epsLabel||'Episodes')+'</label><input type="text" id="a-eps" placeholder="'+esc(D().epsPlaceholder||'')+'">'+
     '<label class="f" for="a-where">Where to watch</label><input type="text" id="a-where" placeholder="'+esc(D().wherePlaceholder||'')+'">'+
@@ -20,6 +20,6 @@ function openPicker(){
 function openUpdates(){
   openId=null; updates=null;
   var w=Sec.items('upcoming'), c=Sec.items('done');
-  showDialog('<h2>Check for updates</h2><p class="hint" style="margin-top:0">Checks the '+w.length+' in Waiting for news, and the '+c.length+' in Complete for any new season, sequel, film or revival that means they belong back in Waiting. This uses Claude\'s built-in knowledge, which can be months behind, so treat anything new as a lead and confirm it in chat for a live web check.</p>'+
+  showDialog('<h2>Check for updates</h2><p class="hint" style="margin-top:0">Checks the '+w.length+' in Waiting for news, and the '+c.length+' in Complete for any new season that means they belong back in Waiting. It looks for confirmed dates and seasons on TVmaze, AniList and Radarr, not rumors. Sequels to finished films aren\'t covered.</p>'+
     '<div class="row2"><button class="btn primary" data-runupdates="1">Check now</button></div><div id="out"></div>');
 }
