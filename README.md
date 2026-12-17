@@ -23,12 +23,12 @@ In a container:
 
 ```
 docker build -t trackarr .
-docker run -d --init --name trackarr --restart unless-stopped -p 8075:8075 --env-file .env -e HOST=0.0.0.0 -e TRACKARR_DB=/data/trackarr.db -v trackarr:/data trackarr
+docker run -d --init --name trackarr --restart unless-stopped -p 8075:8075 --env-file .env -e TRACKARR_DB=/data/trackarr.db -v trackarr:/data trackarr
 ```
 
 Inside a container, `127.0.0.1` is the container itself, so set the three URLs to the host's address and `JELLYFIN_PUBLIC_URL` to the one browsers use.
 
-Then open http://localhost:8075. A new database starts with default settings and no titles. Everything is in that one SQLite file: to move to another computer, stop the server and copy it. To bring in an artifact export, run `scripts/import.mjs` before the first start.
+Then open http://localhost:8075, or `http://<this computer>:8075` from any device on the network. A new database starts with default settings and no titles. Everything is in that one SQLite file: to move to another computer, stop the server and copy it. To bring in an artifact export, run `scripts/import.mjs` before the first start.
 
 Host-specific setup (a service, HTTPS, backups) stays out of this repo.
 

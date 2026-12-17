@@ -344,7 +344,7 @@ button.brow:hover .bl{color:var(--accent)}
 .slegend span{display:inline-flex;align-items:center;gap:6px}
 .slegend em{width:10px;height:10px;border-radius:3px;display:inline-block}
 .slegend b{color:var(--ink);font-variant-numeric:tabular-nums}
-/* Responsive layout: phone = single column (wrappers are transparent); wide screens = side panel + main list */
+/* Responsive layout: narrow = single column (wrappers are transparent); wide screens = side panel + main list */
 .dside,.dmain{display:contents}
 .wrap>.empty:only-child{grid-column:1/-1}
 @media (min-width:960px){
