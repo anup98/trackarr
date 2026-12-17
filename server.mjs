@@ -1,4 +1,4 @@
-// Watch Tracker server: serves the original artifact page from public/, stores its documents in SQLite,
+// Trackarr server: serves the original artifact page from public/, stores its documents in SQLite,
 // and reads Jellyfin, Sonarr and Radarr (read-only) for /api/stack. No dependencies beyond Node 24.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -10,7 +10,7 @@ const PUBLIC = join(import.meta.dirname, 'public');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const STACK_TTL_MS = 60_000;
 
-const db = openDb(process.env.WATCH_DB || 'watch.db');
+const db = openDb(process.env.TRACKARR_DB || 'trackarr.db');
 const stackCfg = {
   jellyfinUrl: process.env.JELLYFIN_URL || 'http://127.0.0.1:8096',
   jellyfinUser: process.env.JELLYFIN_USER || '',
@@ -75,4 +75,4 @@ const server = createServer((req, res) => {
   handle(req, res).catch((e) => { console.error(e); if (!res.headersSent) send(res, 500, { error: 'server error' }); });
 });
 const port = Number(process.env.PORT || 8075), host = process.env.HOST || '127.0.0.1';
-server.listen(port, host, () => console.log(`watch-tracker on http://${host}:${port}`));
+server.listen(port, host, () => console.log(`trackarr on http://${host}:${port}`));

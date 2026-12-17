@@ -1,5 +1,5 @@
 {
-  description = "Watch Tracker: the claude.ai artifact self-hosted on the home LAN, reading Jellyfin, Sonarr and Radarr";
+  description = "Trackarr: the claude.ai artifact self-hosted on the home LAN, reading Jellyfin, Sonarr and Radarr";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
@@ -9,8 +9,8 @@
       pkgs = nixpkgs.legacyPackages.${system};
       nodejs = pkgs.nodejs_24;
 
-      watch-tracker = pkgs.stdenv.mkDerivation {
-        pname = "watch-tracker";
+      trackarr = pkgs.stdenv.mkDerivation {
+        pname = "trackarr";
         version = (builtins.fromJSON (builtins.readFile ./package.json)).version;
         src = self;
         nativeBuildInputs = [ nodejs pkgs.makeWrapper ];
@@ -18,19 +18,19 @@
         doCheck = true;
         checkPhase = "node --test";
         installPhase = ''
-          mkdir -p $out/lib/watch-tracker $out/bin
-          cp -r server.mjs lib public scripts package.json $out/lib/watch-tracker/
-          makeWrapper ${nodejs}/bin/node $out/bin/watch-tracker --add-flags $out/lib/watch-tracker/server.mjs
-          makeWrapper ${nodejs}/bin/node $out/bin/watch-tracker-import --add-flags $out/lib/watch-tracker/scripts/import.mjs
+          mkdir -p $out/lib/trackarr $out/bin
+          cp -r server.mjs lib public scripts package.json $out/lib/trackarr/
+          makeWrapper ${nodejs}/bin/node $out/bin/trackarr --add-flags $out/lib/trackarr/server.mjs
+          makeWrapper ${nodejs}/bin/node $out/bin/trackarr-import --add-flags $out/lib/trackarr/scripts/import.mjs
         '';
-        meta.mainProgram = "watch-tracker";
+        meta.mainProgram = "trackarr";
       };
     in
     {
-      packages.${system}.default = watch-tracker;
+      packages.${system}.default = trackarr;
       nixosModules.default = { lib, ... }: {
         imports = [ ./module.nix ];
-        services.watch-tracker.package = lib.mkDefault watch-tracker;
+        services.trackarr.package = lib.mkDefault trackarr;
       };
     };
 }

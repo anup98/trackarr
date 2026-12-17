@@ -1,9 +1,9 @@
 {
-  "name": "watch-tracker",
+  "name": "trackarr",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "The Watch Tracker artifact, self-hosted on serverpc and connected to Jellyfin, Sonarr and Radarr",
+  "description": "Watch tracker built as a claude.ai artifact, self-hosted and connected to Jellyfin, Sonarr and Radarr",
   "engines": { "node": ">=24" },
   "scripts": {
     "start": "node server.mjs",
