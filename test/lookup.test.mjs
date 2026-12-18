@@ -24,7 +24,10 @@ test('tv: airing, dated, undated, ended and quiet', () => {
   const s1 = { number: 1, premiereDate: '2025-01-01' };
   const past = [ep(1, 1, '2025-01-01')];
   const mid = ep(1, 2, '2026-12-20'), premiere = ep(2, 1, '2027-01-07');
-  assert.deepEqual(tvNews(show([s1], [...past, mid], { next: mid }), NOW), { statusType: 'airing', status: 'Season 1 is airing', airsAt: mid.airstamp });
+  assert.deepEqual(tvNews(show([s1], [...past, mid], { next: mid }), NOW), { statusType: 'airing', status: 'Season 1: 1 out, 1 more dated, next Dec 20, 2026', airsAt: mid.airstamp });
+  const ordered = { number: 1, premiereDate: '2025-01-01', episodeOrder: 3 };
+  const fin = ep(1, 3, '2027-01-14');
+  assert.deepEqual(tvNews(show([ordered], [...past, mid, fin], { next: mid }), NOW), { statusType: 'airing', status: 'Season 1: 1 of 3 out, next Dec 20, 2026, finale Jan 14, 2027', airsAt: mid.airstamp, airEnd: '2027-01-14' });
   assert.deepEqual(tvNews(show([s1, { number: 2, premiereDate: null }], [...past, premiere], { next: premiere }), NOW), { statusType: 'confirmed', status: 'Season 2 premieres Jan 7, 2027', nextDate: '2027-01-07' });
   assert.equal(tvNews(show([s1, { number: 2, premiereDate: null }], past), NOW).status, 'Season 2 announced, no date yet');
   assert.equal(tvNews(show([s1], past, { status: 'Ended' }), NOW).status, 'Ended after 1 season');

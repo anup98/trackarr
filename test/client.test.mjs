@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { knownIndex } from '../lib/client.mjs';
-import { fillShow } from '../lib/fill.mjs';
+import { fillShow, undatedUpcoming } from '../lib/fill.mjs';
 
 test('known titles: by id, by title, but not a remake with another IMDb id', () => {
   const k = knownIndex({ shows: [{ title: 'The Lion King', imdb: 'tt1' }, { title: 'Frieren', mal: 'https://myanimelist.net/anime/52991' }], discover: [{ title: 'Nope', dismissed: true }] });
@@ -14,15 +14,32 @@ test('known titles: by id, by title, but not a remake with another IMDb id', () 
   assert.ok(k.has({ title: 'The Lion King', imdb: 'tt2' }));
 });
 
-test('fill keeps what is written, fills gaps, and only grows the episode count', () => {
-  const s = { kind: 'TV', status: 'My note', premise: 'mine', genres: [], epTotal: 10, eps: '10 eps', where: [] };
-  const changed = fillShow(s, { status: 'Ended', statusType: 'ended', premise: 'theirs', genres: ['Drama'], epTotal: 12, eps: '12 eps', where: ['Netflix', 'Odd'] }, ['Netflix']);
-  assert.equal(s.status, 'My note');
-  assert.equal(s.premise, 'mine');
-  assert.deepEqual(s.genres, ['Drama']);
-  assert.deepEqual(s.where, ['Netflix']);
-  assert.equal(s.epTotal, 12);
-  assert.deepEqual(changed.sort(), ['epTotal', 'genres', 'where']);
-  fillShow(s, { epTotal: 8 });
-  assert.equal(s.epTotal, 12);
+test('fill takes the latest facts but keeps your own fields and season notes', () => {
+  const s = { kind: 'TV', title: 'Mine', status: 'Old prose', statusType: 'confirmed', premise: 'old', note: 'my note', rating: 4, epTotal: 10, epWatched: 5,
+    where: ['Hulu'], seasons: [{ n: 'Season 1', d: '2020', note: 'skip ep 3' }], scoreApprox: true, score: 8 };
+  const changed = fillShow(s, { title: 'Theirs', status: 'Season 2: 3 out, next Jan 14, 2027', statusType: 'airing', airsAt: '2027-01-14T20:00:00Z', premise: 'new',
+    epTotal: 13, eps: '13 eps', where: [], score: 8.24, seasons: [{ n: 'Season 1', d: '2020', e: 10 }, { n: 'Season 2', d: '2026' }] }, ['Hulu']);
+  assert.equal(s.title, 'Mine');
+  assert.equal(s.premise, 'new');
+  assert.equal(s.epTotal, 13);
+  assert.deepEqual(s.where, ['Hulu'], 'an empty answer keeps what was there');
+  assert.equal(s.seasons[0].note, 'skip ep 3');
+  assert.equal(s.score, 8.2);
+  assert.equal(s.scoreApprox, undefined);
+  assert.equal(s.airDay, new Date('2027-01-14T20:00:00Z').getDay());
+  assert.equal(s.note, 'my note');
+  assert.ok(changed.includes('status') && !changed.includes('note'));
+  assert.deepEqual(fillShow(s, { premise: 'new' }), []);
+});
+
+test('a released film keeps a status about its sequel', () => {
+  const s = { kind: 'Movie', status: 'Sequel dated', statusType: 'confirmed', years: '2024' };
+  fillShow(s, { status: 'Released', statusType: 'ended' });
+  assert.equal(s.status, 'Sequel dated');
+});
+
+test('undated upcoming: no release year for a film, nothing aired for a series', () => {
+  assert.ok(undatedUpcoming({ kind: 'Movie', statusType: 'confirmed', years: '' }));
+  assert.ok(!undatedUpcoming({ kind: 'Movie', statusType: 'confirmed', years: '', nextDate: '2027-05' }));
+  assert.ok(!undatedUpcoming({ kind: 'TV', statusType: 'confirmed', epTotal: 8 }));
 });

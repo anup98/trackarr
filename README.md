@@ -36,8 +36,8 @@ Host-specific setup (a service, HTTPS, backups) stays out of this repo.
 
 Run these next to a running server, with the same settings in the environment (`node --env-file=.env scripts/…`). Each only reports unless given `--write`, and writes through the server's API so open pages pick up the change.
 
-- `scripts/sync-arr.mjs` adds every Sonarr series and Radarr film not on the list yet, with details and Jellyfin progress (watched goes to Complete, started to Watching, the rest to Plan).
-- `scripts/fill.mjs [title]` fills empty details on every title (never overwrites what you wrote; episode counts only grow) and lists titles that need a look.
+- `scripts/sync-arr.mjs` adds every Sonarr series and Radarr film not on the list yet, with details and Jellyfin progress (watched goes to Complete, started to Watching, the rest to Plan). Titles announced without a date are skipped.
+- `scripts/fill.mjs [title]` brings every title's facts up to date (premise, episodes, seasons, dates, score, status) and lists titles that need a look. Your title, section, progress, rating and notes stay. It first saves the TheTVDB/TMDB/IMDb ids Jellyfin, Sonarr and Radarr hold, so lookups are exact. An airing season shows how many episodes are out, of how many when the order is confirmed, and its finale date once known.
 - `scripts/discover.mjs [movie|anime|tv]` adds New picks to Discover: Radarr's recommendations, AniList's recommendations for anime you rated 4+, and TVmaze's best-rated new shows. Titles you hide in Discover go on its Blacklist and never come back.
 
 ## Not available here

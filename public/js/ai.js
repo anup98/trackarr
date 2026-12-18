@@ -60,7 +60,7 @@ function lookup(path,body){
 }
 // s: an existing title, or {domain,title} for one being added. Its links, when set, make the match exact.
 function fillDetails(s){
-  return lookup('/api/lookup',{domain:s.domain,title:s.title,imdb:s.imdb,mal:s.mal}).then(function(r){
+  return lookup('/api/lookup',{domain:s.domain,title:s.title,kind:s.kind,imdb:s.imdb,mal:s.mal,tvdb:s.tvdb,tmdb:s.tmdb}).then(function(r){
     if(!r)throw {msg:'Nothing found for "'+s.title+'". Check the spelling.'};
     var known=DOM(s.domain).allServices||[];
     r.where=(r.where||[]).filter(function(w){return known.indexOf(w)>-1;});
@@ -68,7 +68,7 @@ function fillDetails(s){
   });
 }
 function cleanDetails(r){
-  return {imdb:r.imdb,mal:r.mal,nextDate:r.nextDate,airsAt:r.airsAt,title:String(r.title||'').trim(),kind:['TV','Movie','Films'].indexOf(r.kind)>-1?r.kind:'TV',eps:String(r.eps||'').trim(),
+  return {imdb:r.imdb,mal:r.mal,nextDate:r.nextDate,airsAt:r.airsAt,airEnd:r.airEnd,title:String(r.title||'').trim(),kind:['TV','Movie','Films'].indexOf(r.kind)>-1?r.kind:'TV',eps:String(r.eps||'').trim(),
     epTotal:(typeof r.epTotal==='number'&&r.epTotal>0)?Math.round(r.epTotal):0,
     where:Array.isArray(r.where)?r.where.map(String).filter(Boolean):[],dub:String(r.dub||'Not set'),
     status:String(r.status||''),statusType:Tabs.status(r.statusType)?r.statusType:'tba',premise:String(r.premise||''),
@@ -100,7 +100,7 @@ function runUpdates(){
   var w=Sec.items('upcoming').concat(Sec.items('done'));
   if(!w.length){outMsg('Nothing in Waiting or Complete.');return;}
   setBusy(true); thinking();
-  lookup('/api/updates',{shows:w.map(function(s){return {id:s.id,domain:s.domain,title:s.title,imdb:s.imdb,mal:s.mal,statusType:s.statusType,nextDate:s.nextDate,complete:Sec.is(s,'done')};})}).then(function(r){
+  lookup('/api/updates',{shows:w.map(function(s){return {id:s.id,domain:s.domain,title:s.title,imdb:s.imdb,mal:s.mal,tvdb:s.tvdb,tmdb:s.tmdb,statusType:s.statusType,nextDate:s.nextDate,complete:Sec.is(s,'done')};})}).then(function(r){
     updates=r.updates.filter(function(u){return find(u.id);});
     var skipped=r.unchecked.length?'<details class="hint" style="margin-top:12px"><summary>'+r.unchecked.length+' not checked</summary>Finished films, and titles without an IMDb or MyAnimeList match: '+esc(r.unchecked.join(', '))+'</details>':'';
     if(!updates.length){document.getElementById('out').innerHTML='<div class="card"><p>No news. Your list is up to date.</p>'+skipped+'</div>';return;}
@@ -115,7 +115,7 @@ function runUpdates(){
 // Sets what the Release radar reads: a release date when something is coming, a weekday while it airs.
 function applyDates(s,u){
   if(u.nextDate){s.nextDate=u.nextDate;delete s.airDay;delete s.airEnd;}
-  else if(u.airsAt){s.airDay=new Date(u.airsAt).getDay();delete s.airEnd;delete s.nextDate;}
+  else if(u.airsAt){s.airDay=new Date(u.airsAt).getDay();if(u.airEnd)s.airEnd=u.airEnd;else delete s.airEnd;delete s.nextDate;}
   else if(u.statusType==='ended'||u.statusType==='tba'){delete s.nextDate;delete s.airDay;delete s.airEnd;}
 }
 function applyUpdate(u){var s=find(u.id);if(!s)return;s.status=String(u.status);s.statusType=Tabs.status(u.statusType)?u.statusType:'tba';applyDates(s,u);
