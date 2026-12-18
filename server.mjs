@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
 import { openDb } from './lib/db.mjs';
-import { loadStack } from './lib/stack.mjs';
+import { loadStack, stackConfig } from './lib/stack.mjs';
 import { details, updates } from './lib/lookup.mjs';
 
 const PUBLIC = join(import.meta.dirname, 'public');
@@ -17,19 +17,7 @@ if (!db.all().config) {
   db.put('config', 'main', { ...starter, updated: new Date().toISOString().slice(0, 10) });
 }
 
-function required(name) {
-  if (!process.env[name]) { console.error(`Set ${name} (see .env.example).`); process.exit(1); }
-  return process.env[name];
-}
-const stackCfg = {
-  jellyfinUrl: process.env.JELLYFIN_URL || 'http://127.0.0.1:8096',
-  jellyfinUser: process.env.JELLYFIN_USER || '',
-  sonarrUrl: process.env.SONARR_URL || 'http://127.0.0.1:8989',
-  radarrUrl: process.env.RADARR_URL || 'http://127.0.0.1:7878',
-  jellyfinKey: required('JELLYFIN_KEY'),
-  sonarrKey: required('SONARR_API_KEY'),
-  radarrKey: required('RADARR_API_KEY'),
-};
+const stackCfg = stackConfig();
 // Where a browser reaches Jellyfin, which can differ from where this server does (a container name, say).
 const jellyfinPublicUrl = process.env.JELLYFIN_PUBLIC_URL || stackCfg.jellyfinUrl;
 let stackCache = null;

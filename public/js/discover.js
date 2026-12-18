@@ -1,7 +1,7 @@
 var disc={list:'all',wins:false,hide:true,dirty:false,added:{},sort:'top',showDismissed:false};
 function isDismissed(it){return !!it.dismissed;}
 function discDismiss(key){var it0=discFind(key);if(it0)it0.dismissed=true;disc.dirty=true;commitSoon();
-  toast('Dismissed. Turn on "Show dismissed" to bring it back',2600);
+  toast('Hidden. New picks won\'t bring it back; Blacklist restores it',2600);
   if(disc.inDetail){var y=disc.scroll||0;openDiscover(true);var s=dlg().querySelector('.sheet');if(s)s.scrollTop=y;return;}
   var st=dlg().querySelector('.sheet'), y=st?st.scrollTop:0; renderDiscList(); if(st)st.scrollTop=y;}
 function discRestore(key){var it0=discFind(key);if(it0)it0.dismissed=false;disc.dirty=true;commitSoon();
@@ -66,7 +66,7 @@ function topAward(it){
   return (f.w?'🏆 ':'🎗️ Nominated: ')+esc(f.t)+(a.length>1?' <span class="hint">+'+(a.length-1)+' more</span>':'');
 }
 function discDismissBtn(it){
-  return isDismissed(it)?'<button class="btn small" data-drestore="'+esc(it.key)+'">↺ Restore</button>':'<button class="btn small" data-ddismiss="'+esc(it.key)+'">Dismiss</button>';
+  return isDismissed(it)?'<button class="btn small" data-drestore="'+esc(it.key)+'">↺ Restore</button>':'<button class="btn small" data-ddismiss="'+esc(it.key)+'">Hide</button>';
 }
 function discAddBtn(it){
   var t=discTracked(it), done='<button class="btn small" data-ddone="'+esc(it.key)+'">✓ Watched it</button>';
@@ -141,7 +141,7 @@ function openDiscover(noanim){
   showDialog('<h2>Discover</h2><p class="hint" style="margin-top:0">'+esc(D().discIntro||'')+'</p>'+(disc.showDismissed?'':Mood.html())+
     '<div class="moves dchips">'+(D().lists||[]).map(function(l){return '<button class="btn small" data-dlist="'+l[0]+'" aria-pressed="'+(disc.list===l[0])+'">'+esc(l[1])+'</button>';}).join('')+'</div>'+
     '<div class="moves dchips" style="margin-top:8px"><button class="btn small" data-dwins="1" aria-pressed="'+disc.wins+'">Winners only</button><button class="btn small" data-dhide="1" aria-pressed="'+disc.hide+'">Hide ones on my list</button><button class="btn small" data-dsort="1">'+(disc.sort==='new'?'Sort: Newest':'Sort: Top rated')+'</button><button class="btn small" data-drefresh="1">🔄 New picks</button></div>'+
-    '<div class="moves dchips" style="margin-top:8px"><button class="btn small" data-dshowdismissed="1" aria-pressed="'+disc.showDismissed+'">'+(disc.showDismissed?'‹ Back to Discover':'Show dismissed ('+state.discover.filter(function(x){return inMode(x)&&x.dismissed;}).length+')')+'</button></div>'+
+    '<div class="moves dchips" style="margin-top:8px"><button class="btn small" data-dshowdismissed="1" aria-pressed="'+disc.showDismissed+'">'+(disc.showDismissed?'‹ Back to Discover':'Blacklist ('+state.discover.filter(function(x){return inMode(x)&&x.dismissed;}).length+')')+'</button></div>'+
     '<div class="gbar" style="margin-top:8px">'+genreOptions(state.discover.filter(inMode),disc.genre||'','data-dgenre="1"')+'</div><div id="dlist"></div><p class="legend">'+esc(D().discSource||'')+esc(D().discFoot||'')+'</p>',noanim);
   renderDiscList();
 }
