@@ -1,11 +1,37 @@
-// Adds every Sonarr series and Radarr film that is not on the list yet, with details filled in and progress from Jellyfin.
-// Films and series announced without a date are skipped. Watched in Jellyfin -> Complete (or Waiting when more is coming), started -> Watching, otherwise -> Plan.
-// Usage: node scripts/sync-arr.mjs [--write]   Without --write it only reports. Same environment as scripts/fill.mjs.
+// Adds every Sonarr series and Radarr film that is not on the list yet, with details and progress from Jellyfin.
+//
+// Run from the app folder:
+//   node --env-file=.env scripts/sync-arr.mjs [--write]
+//
+// Arguments:
+//   --write     save the new titles; without it the script only reports
+//   --help, -h  show this text
+//
+// Settings (environment variables; `node --env-file=.env` reads them from .env, see .env.example):
+//   JELLYFIN_KEY, SONARR_API_KEY, RADARR_API_KEY   required, also by scripts that don't use all three
+//   JELLYFIN_URL   default http://127.0.0.1:8096
+//   JELLYFIN_USER  whose progress to read, default: Jellyfin's first user
+//   SONARR_URL     default http://127.0.0.1:8989
+//   RADARR_URL     default http://127.0.0.1:7878
+//   TRACKARR_URL   the Trackarr server to read and change, default http://127.0.0.1:<PORT>
+//   PORT           used only when TRACKARR_URL is not set, default 8075
+//
+// Needs: Node 24 or newer, the Trackarr server running, Sonarr and Radarr running, Jellyfin running, and internet access.
+//
+// Changes: adds titles to the Trackarr list. Titles already there are not touched, and nothing is written to
+// Jellyfin, Sonarr or Radarr. Watched goes to Complete (or Waiting when more is coming), started to Watching, the
+// rest to Plan. Titles announced without a date are skipped. A title you removed from the list is added again
+// if Sonarr or Radarr still has it.
+// Output: one line per title on the screen, with "!" lines for anything to check.
+//
+// Example, save the new titles:
+//   node --env-file=.env scripts/sync-arr.mjs --write
 import { details } from '../lib/lookup.mjs';
 import { loadStack, stackConfig } from '../lib/stack.mjs';
 import { fillShow, problems, undatedUpcoming } from '../lib/fill.mjs';
-import { getAll, putDoc, knownIndex, slug, args } from '../lib/client.mjs';
+import { getAll, putDoc, knownIndex, slug, args, helpIfAsked } from '../lib/client.mjs';
 
+await helpIfAsked(import.meta.filename);
 const cfg = stackConfig();
 const write = args.has('--write');
 const all = await getAll();

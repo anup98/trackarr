@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
 import { knownIndex } from '../lib/client.mjs';
 import { fillShow, undatedUpcoming } from '../lib/fill.mjs';
 
@@ -42,4 +44,13 @@ test('undated upcoming: no release year for a film, nothing aired for a series',
   assert.ok(undatedUpcoming({ kind: 'Movie', statusType: 'confirmed', years: '' }));
   assert.ok(!undatedUpcoming({ kind: 'Movie', statusType: 'confirmed', years: '', nextDate: '2027-05' }));
   assert.ok(!undatedUpcoming({ kind: 'TV', statusType: 'confirmed', epTotal: 8 }));
+});
+
+test('--help prints the run docs without any settings', () => {
+  for (const name of ['sync-arr', 'fill', 'discover']) {
+    const out = execFileSync(process.execPath, [join(import.meta.dirname, `../scripts/${name}.mjs`), '--help'], { env: {}, encoding: 'utf8' });
+    assert.match(out, new RegExp(`scripts/${name}\\.mjs \\[--write\\]`));
+    assert.match(out, /JELLYFIN_KEY/);
+    assert.ok(!out.includes('import '));
+  }
 });

@@ -1,13 +1,37 @@
-// Adds new picks to Discover ("New picks" list), without AI:
+// Adds new picks to Discover (the "New picks" list), up to 10 of each kind per run:
 //   Films: Radarr's recommendations from your Radarr library.
 //   Anime: AniList's recommendations for anime you rated 4 or more.
-//   TV:    TVmaze's best-rated scripted shows from the last two years.
-// Anything already on your list or in Discover is skipped. Dismissing a pick in the page puts it on the blacklist
-// (Discover > Blacklist), and this script never brings a blacklisted title back.
-// Usage: node scripts/discover.mjs [--write] [movie|anime|tv ...]   Without --write it only reports.
+//   TV:    TVmaze's best-rated scripted shows in English from the last two years.
+//
+// Run from the app folder:
+//   node --env-file=.env scripts/discover.mjs [--write] [movie] [anime] [tv]
+//
+// Arguments:
+//   --write             save the picks; without it the script only reports
+//   movie, anime, tv    only these kinds; default: all three
+//   --help, -h          show this text
+//
+// Settings (environment variables; `node --env-file=.env` reads them from .env, see .env.example):
+//   JELLYFIN_KEY, SONARR_API_KEY, RADARR_API_KEY   required, also by scripts that don't use all three
+//   JELLYFIN_URL   default http://127.0.0.1:8096
+//   JELLYFIN_USER  whose progress to read, default: Jellyfin's first user
+//   SONARR_URL     default http://127.0.0.1:8989
+//   RADARR_URL     default http://127.0.0.1:7878
+//   TRACKARR_URL   the Trackarr server to read and change, default http://127.0.0.1:<PORT>
+//   PORT           used only when TRACKARR_URL is not set, default 8075
+//
+// Needs: Node 24 or newer, the Trackarr server running, Sonarr and Radarr running, and internet access.
+//
+// Changes: adds picks to Discover. Anything on your list or already in Discover is skipped. Titles you hid in the
+// page are the blacklist (Discover > Blacklist) and are never added again. How many picks and the lowest scores
+// are the constants below.
+// Output: the picks and the full blacklist, on the screen.
+//
+// Example, new films and anime:
+//   node --env-file=.env scripts/discover.mjs --write movie anime
 import { details } from '../lib/lookup.mjs';
 import { stackConfig } from '../lib/stack.mjs';
-import { getAll, putDoc, knownIndex, slug, malId, args } from '../lib/client.mjs';
+import { getAll, putDoc, knownIndex, slug, malId, args, helpIfAsked } from '../lib/client.mjs';
 
 const PICKS = 10; // new picks per kind per run
 const MIN_SCORE = { movie: 7.0, anime: 78, tv: 7.5 }; // IMDb /10, AniList /100, TVmaze /10
@@ -15,6 +39,7 @@ const MIN_IMDB_VOTES = 25_000;
 const MIN_ANIME_RATING = 4;
 const TV_YEARS = 2;
 
+await helpIfAsked(import.meta.filename);
 const cfg = stackConfig();
 const write = args.has('--write');
 const asked = ['movie', 'anime', 'tv'].filter((d) => args.has(d));

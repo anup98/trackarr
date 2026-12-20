@@ -1,12 +1,38 @@
-// Brings every title on the list up to date (see lib/fill.mjs for what changes), and lists titles that need a human look.
-// Ids from Jellyfin, Sonarr and Radarr (TheTVDB, TMDB, IMDb) are saved on matching titles first, so lookups are exact.
-// Usage: node scripts/fill.mjs [--write] [title filter]   Without --write it only reports.
-// Needs the server's settings in the environment (see .env.example) and the server running (TRACKARR_URL).
+// Brings the facts of every title on the list up to date, and lists titles that need a human look.
+//
+// Run from the app folder:
+//   node --env-file=.env scripts/fill.mjs [--write] [title]
+//
+// Arguments:
+//   --write     save the changes; without it the script only reports
+//   title       only titles containing this text (quote it when it has spaces); default: every title
+//   --help, -h  show this text
+//
+// Settings (environment variables; `node --env-file=.env` reads them from .env, see .env.example):
+//   JELLYFIN_KEY, SONARR_API_KEY, RADARR_API_KEY   required, also by scripts that don't use all three
+//   JELLYFIN_URL   default http://127.0.0.1:8096
+//   JELLYFIN_USER  whose progress to read, default: Jellyfin's first user
+//   SONARR_URL     default http://127.0.0.1:8989
+//   RADARR_URL     default http://127.0.0.1:7878
+//   TRACKARR_URL   the Trackarr server to read and change, default http://127.0.0.1:<PORT>
+//   PORT           used only when TRACKARR_URL is not set, default 8075
+//
+// Needs: Node 24 or newer, the Trackarr server running, Sonarr and Radarr running, Jellyfin running, and internet access.
+// The whole list can take 10 minutes or more, because the sources limit how fast they answer.
+//
+// Changes: description, episodes, seasons, years, genres, studios, score, status and dates, plus missing IMDb,
+// TheTVDB, TMDB and MyAnimeList links. Your title, section, progress, rating, notes, awards and dub stay. Nothing is
+// written to Jellyfin, Sonarr or Radarr. The rules are in lib/fill.mjs.
+// Output: one line per changed title on the screen, with "!" lines for anything to check.
+//
+// Example, update one show:
+//   node --env-file=.env scripts/fill.mjs --write elsbeth
 import { details } from '../lib/lookup.mjs';
 import { loadStack, stackConfig } from '../lib/stack.mjs';
 import { fillShow, problems } from '../lib/fill.mjs';
-import { getAll, putDoc, malId, norm, args } from '../lib/client.mjs';
+import { getAll, putDoc, malId, norm, args, helpIfAsked } from '../lib/client.mjs';
 
+await helpIfAsked(import.meta.filename);
 const cfg = stackConfig();
 const write = args.has('--write');
 const filter = [...args].find((a) => !a.startsWith('--'))?.toLowerCase();
