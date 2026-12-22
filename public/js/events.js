@@ -158,9 +158,12 @@ document.addEventListener('click',function(e){
     });return;
   }
 });
-function afterClose(){document.documentElement.classList.remove('lock');openId=null;disc.inDetail=null;
+function afterClose(){var id=openId;document.documentElement.classList.remove('lock');openId=null;disc.inDetail=null;
   if(disc.dirty){disc.dirty=false;tab=Sec.home();needsRender=true;}
   if(needsRender){needsRender=false;render();}
+  // The browser returns focus to the row by itself, unless a render replaced that row while the sheet was open.
+  var row=id&&document.activeElement===document.body?document.querySelector('[data-open="'+CSS.escape(id)+'"]'):null;
+  if(row)row.focus({preventScroll:true});
   flush();}
 // Run afterClose synchronously: callers often render() right after, which replaces the <dialog> before its async 'close' event fires, so the event-driven cleanup (scroll unlock) would never run. afterClose is idempotent, so the later event is harmless.
 function closeSheet(){if(ctl)ctl.abort();var d=dlg();if(d&&d.open)d.close();afterClose();}

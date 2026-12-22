@@ -8,7 +8,7 @@ import { loadStack, stackConfig } from './lib/stack.mjs';
 import { details, updates } from './lib/lookup.mjs';
 
 const PUBLIC = join(import.meta.dirname, 'public');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const STACK_TTL_MS = 60_000;
 
 const db = openDb(process.env.TRACKARR_DB || 'trackarr.db');

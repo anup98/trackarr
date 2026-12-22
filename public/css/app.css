@@ -1,3 +1,7 @@
+@font-face{font-family:"Bricolage Grotesque";font-weight:400 800;font-display:swap;src:url(../fonts/bricolage-grotesque-latin-ext.woff2) format("woff2");
+  unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Bricolage Grotesque";font-weight:400 800;font-display:swap;src:url(../fonts/bricolage-grotesque-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 :root{
   --bg:#EBEFEE; --surface:#FFFFFF; --ink:#14201E; --muted:#5D6E6A; --line:#D3DCD9;
   --accent:#0E6B62; --accent-ink:#FFFFFF; --accent-soft:#D3EEE9;
@@ -65,8 +69,7 @@ button{cursor:pointer}
 .sf[aria-pressed="false"]{opacity:.8}
 .sf:disabled{opacity:.4;cursor:default}
 
-.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));border:0;border-radius:999px;background:var(--ink);color:var(--bg);padding:14px 20px;font-weight:600;box-shadow:0 6px 20px rgba(20,18,40,.25)}
-
+.tools .add{grid-column:1/-1}
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;border-radius:24px 24px 0 0;background:var(--surface);color:var(--ink)}
 dialog::backdrop{background:rgba(15,13,30,.45)}
 dialog[open]{animation:up .22s ease-out}
@@ -248,7 +251,7 @@ button{touch-action:manipulation}
 .warn.must strong{color:var(--warn)}
 .warn p{margin:4px 0;font-size:14.5px}
 .warn .btn{margin:4px 6px 4px 0}
-.rwarn{flex:0 0 auto;font-size:15px}
+.rwarn{flex:0 0 auto;display:flex;color:var(--warn)}
 .worder .wmain span{white-space:normal}
 .worder .wnote{display:block;width:100%;text-align:left}
 .worder .wmain span{text-align:left}
@@ -363,7 +366,6 @@ button.brow:hover .bl{color:var(--accent)}
   .gsel{width:100%}
   .row{padding:16px 20px}
   .row .title{font-size:17px}
-  .fab{right:max(32px,env(safe-area-inset-right,0px));bottom:calc(28px + env(safe-area-inset-bottom,0px))}
   .toast{bottom:calc(28px + env(safe-area-inset-bottom,0px))}
   dialog{margin:auto;max-width:720px;border-radius:24px;max-height:86vh;max-height:86dvh}
   .sheet{max-height:86vh;max-height:86dvh;padding:24px 28px 28px}

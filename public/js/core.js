@@ -51,7 +51,7 @@ function wins(s){return (s.awards||[]).filter(function(a){return a.w;}).length;}
 function dlg(){return document.getElementById('sheet');}
 function showDialog2(noanim,inner){showDialog(inner,noanim);}
 function sheetOpen(){var d=dlg();return !!(d&&d.open);}
-function showDialog(inner,noanim){var d=dlg();d.classList.toggle('noanim',!!noanim);d.innerHTML='<div class="sheet"><div class="grab"></div><button class="close" data-close="1" aria-label="Close">×</button>'+inner+'</div>';if(!d.open)d.showModal();document.documentElement.classList.add('lock');}
+function showDialog(inner,noanim){var d=dlg();d.classList.toggle('noanim',!!noanim);d.innerHTML='<div class="sheet"><div class="grab"></div><button class="close" data-close="1" aria-label="Close">×</button>'+inner+'</div>';var h=d.querySelector('h2');d.setAttribute('aria-label',h?h.textContent:'Details');if(!d.open)d.showModal();document.documentElement.classList.add('lock');}
 function scoreTxt(s){return s.score?Number(s.score).toFixed(1):'';}
 
 // Action registry. A module registers the data-* attributes it handles; the click listener asks the registry first.
